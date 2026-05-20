@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Respect Arena — القوانين الرسمية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --p1: #6d28d9;
+  --p2: #7c3aed;
+  --p3: #8b5cf6;
+  --p4: #a78bfa;
+  --p5: #c4b5fd;
+  --glow: rgba(139,92,246,0.55);
+  --bg: #07050f;
+  --bg2: #0e0a1a;
+  --bg3: #150f25;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --green: #22c55e;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  font-family:'Cairo',sans-serif;
+  background:var(--bg);
+  color:#fff;
+  overflow-x:hidden;
+  min-height:100vh;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  position:fixed;width:12px;height:12px;
+  background:var(--p3);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode:screen;
+}
+#cursor-trail{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(139,92,246,0.4);
+  border-radius:50%;pointer-events:none;
+  z-index:9998;transform:translate(-50%,-50%);
+  transition:left 0.12s ease,top 0.12s ease;
+}
+
+/* LOADING SCREEN */
+#loader{
+  position:fixed;inset:0;z-index:9997;
+  background:var(--bg);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:24px;
+  transition:opacity 0.6s, visibility 0.6s;
+}
+#loader.done{opacity:0;visibility:hidden}
+.loader-logo{
+  font-family:'Rajdhani',sans-serif;
+  font-size:64px;font-weight:700;
+  letter-spacing:6px;
+  background:linear-gradient(135deg,#fff,var(--p4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:pulse-logo 1s ease-in-out infinite alternate;
+}
+@keyframes pulse-logo{from{opacity:.4}to{opacity:1}}
+.loader-bar-wrap{width:280px;height:2px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.loader-bar{height:100%;width:0;background:linear-gradient(90deg,var(--p2),var(--p4));border-radius:2px;animation:load-fill 1.8s ease forwards}
+@keyframes load-fill{to{width:100%}}
+.loader-text{font-size:11px;letter-spacing:4px;color:rgba(196,181,253,0.45);text-transform:uppercase}
+
+/* STARS BG */
+#stars-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NOISE */
+.noise{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.028;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+
+/* RADIAL GLOWS */
+.glow-center{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:900px;height:900px;
+  background:radial-gradient(ellipse,rgba(109,40,217,0.12) 0%,transparent 70%);
+  pointer-events:none;z-index:1;
+  animation:glow-breathe 6s ease-in-out infinite;
+}
+@keyframes glow-breathe{
+  0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%{transform:translate(-50%,-50%) scale(1.12)}
+}
+
+/* WRAP */
+.wrap{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:0 20px 80px}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 0;
+  border-bottom:1px solid rgba(139,92,246,0.12);
+  margin-bottom:0;
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,5,15,0.85);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.logo-mark{
+  font-family:'Rajdhani',sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:3px;
+  color:rgba(196,181,253,0.5);
+  text-transform:uppercase;
+}
+.play-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  text-decoration:none;
+  padding:9px 22px;
+  border-radius:50px;
+  font-family:'Cairo',sans-serif;
+  font-size:13px;font-weight:700;
+  color:#fff;
+  background:linear-gradient(135deg,var(--p1),var(--p3));
+  border:1px solid rgba(167,139,250,0.35);
+  position:relative;overflow:hidden;
+  transition:transform 0.25s,box-shadow 0.25s;
+  box-shadow:0 0 0 rgba(139,92,246,0);
+}
+.play-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 35px rgba(139,92,246,0.5);
+}
+.play-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,0.1));
+}
+.live-dot{
+  width:7px;height:7px;background:#22c55e;border-radius:50%;
+  box-shadow:0 0 8px #22c55e;
+  animation:blink 2s ease infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* HERO */
+.hero{
+  padding:80px 0 60px;
+  text-align:center;
+  position:relative;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(109,40,217,0.15);
+  border:1px solid rgba(139,92,246,0.25);
+  border-radius:50px;
+  padding:6px 18px;
+  font-size:11px;letter-spacing:3px;
+  color:var(--p4);text-transform:uppercase;
+  margin-bottom:28px;
+  animation:fade-up 0.7s ease both;
+}
+.hero h1{
+  font-size:clamp(48px,9vw,88px);
+  font-weight:900;line-height:1;
+  letter-spacing:-2px;
+  animation:fade-up 0.7s 0.1s ease both;
+}
+.h1-white{color:#fff}
+.h1-grad{
+  background:linear-gradient(135deg,var(--p3) 0%,var(--p4) 50%,#e879f9 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-tagline{
+  margin-top:20px;
+  font-size:15px;color:rgba(196,181,253,0.55);
+  letter-spacing:0.5px;line-height:1.8;
+  animation:fade-up 0.7s 0.2s ease both;
+}
+.hero-line{
+  width:1px;height:60px;
+  background:linear-gradient(to bottom,transparent,var(--p3),transparent);
+  margin:40px auto 0;
+  animation:fade-up 0.7s 0.3s ease both;
+}
+
+@keyframes fade-up{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* SECTIONS GRID */
+.sections{display:flex;flex-direction:column;gap:2px;margin-top:20px}
+
+/* SECTION CARD */
+.scard{
+  background:rgba(14,10,26,0.6);
+  border:1px solid rgba(139,92,246,0.13);
+  border-radius:0;
+  overflow:hidden;
+  transition:border-color 0.3s;
+  position:relative;
+}
+.scard:first-child{border-radius:20px 20px 0 0}
+.scard:last-child{border-radius:0 0 20px 20px}
+.scard:only-child{border-radius:20px}
+.scard::before{
+  content:'';position:absolute;
+  inset:0;opacity:0;
+  background:linear-gradient(135deg,rgba(109,40,217,0.06),transparent 60%);
+  transition:opacity 0.4s;
+  pointer-events:none;
+}
+.scard:hover{border-color:rgba(139,92,246,0.35)}
+.scard:hover::before{opacity:1}
+
+.scard-head{
+  display:flex;align-items:center;gap:16px;
+  padding:22px 28px;
+  cursor:pointer;
+  user-select:none;
+  position:relative;
+}
+.scard-head::after{
+  content:'';position:absolute;bottom:0;left:28px;right:28px;
+  height:1px;background:rgba(139,92,246,0.1);
+}
+.scard.open .scard-head::after{background:rgba(139,92,246,0.18)}
+
+.icon-wrap{
+  width:48px;height:48px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+  position:relative;
+}
+.icon-wrap::before{
+  content:'';position:absolute;inset:-1px;
+  border-radius:15px;
+  background:linear-gradient(135deg,rgba(139,92,246,0.6),rgba(109,40,217,0.3));
+  z-index:-1;
+}
+.icon-bg-1{background:linear-gradient(135deg,#1e1035,#2d1b69)}
+.icon-bg-2{background:linear-gradient(135deg,#1a0e2e,#3b1f6e)}
+.icon-bg-3{background:linear-gradient(135deg,#150d28,#4c1d95)}
+.icon-bg-4{background:linear-gradient(135deg,#120b20,#5b21b6)}
+.icon-bg-5{background:linear-gradient(135deg,#0f0819,#1e0734)}
+
+.scard-title-wrap{flex:1}
+.scard-num{
+  font-family:'Rajdhani',sans-serif;
+  font-size:11px;letter-spacing:3px;
+  color:rgba(139,92,246,0.45);
+  margin-bottom:2px;
+  text-transform:uppercase;
+}
+.scard-title{
+  font-size:17px;font-weight:700;
+  color:#e9d5ff;
+}
+.chevron{
+  width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(139,92,246,0.25);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform 0.3s,border-color 0.3s,background 0.3s;
+  flex-shrink:0;
+}
+.scard.open .chevron{
+  transform:rotate(180deg);
+  background:rgba(139,92,246,0.2);
+  border-color:rgba(139,92,246,0.5);
+}
+.chevron svg{width:14px;height:14px;stroke:var(--p4);stroke-width:2;fill:none}
+
+.scard-body{
+  max-height:0;overflow:hidden;
+  transition:max-height 0.5s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+  padding:0 28px;
+}
+.scard.open .scard-body{
+  max-height:600px;
+  padding:20px 28px 24px;
+}
+
+/* RULE ROW */
+.rule-row{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:11px 0;
+  border-bottom:1px solid rgba(139,92,246,0.07);
+  opacity:0;transform:translateX(12px);
+  transition:opacity 0.3s,transform 0.3s;
+}
+.scard.open .rule-row{opacity:1;transform:none}
+.scard.open .rule-row:nth-child(1){transition-delay:0.05s}
+.scard.open .rule-row:nth-child(2){transition-delay:0.1s}
+.scard.open .rule-row:nth-child(3){transition-delay:0.15s}
+.scard.open .rule-row:nth-child(4){transition-delay:0.2s}
+.scard.open .rule-row:nth-child(5){transition-delay:0.25s}
+.rule-row:last-child{border-bottom:none}
+
+.rule-idx{
+  min-width:26px;height:26px;
+  border-radius:7px;
+  background:rgba(109,40,217,0.25);
+  border:1px solid rgba(139,92,246,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--p4);
+  flex-shrink:0;margin-top:1px;
+}
+.rule-txt{
+  font-size:14px;color:rgba(255,255,255,0.78);
+  line-height:1.75;
+}
+
+/* PUNISHMENT SECTION */
+.punish-wrap{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.punish-item{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1px solid rgba(139,92,246,0.15);
+  background:rgba(109,40,217,0.07);
+  transition:border-color 0.3s,transform 0.2s;
+  opacity:0;transform:translateY(8px);
+  transition:opacity 0.3s,transform 0.3s,border-color 0.2s;
+}
+.scard.open .punish-item{opacity:1;transform:none}
+.scard.open .punish-item:nth-child(1){transition-delay:0.05s}
+.scard.open .punish-item:nth-child(2){transition-delay:0.1s}
+.scard.open .punish-item:nth-child(3){transition-delay:0.15s}
+.scard.open .punish-item:nth-child(4){transition-delay:0.2s}
+.punish-item:hover{border-color:rgba(139,92,246,0.4);transform:translateY(-2px)}
+.punish-item.danger{
+  grid-column:span 2;
+  background:rgba(239,68,68,0.08);
+  border-color:rgba(239,68,68,0.25);
+}
+.punish-item.danger:hover{border-color:rgba(239,68,68,0.5)}
+.p-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:17px;flex-shrink:0;
+}
+.p-warn{background:rgba(245,158,11,0.15)}
+.p-kick{background:rgba(249,115,22,0.15)}
+.p-ban{background:rgba(239,68,68,0.15)}
+.p-perm{background:rgba(220,38,38,0.15)}
+.p-info{flex:1}
+.p-label{font-size:10px;letter-spacing:2px;color:rgba(196,181,253,0.45);text-transform:uppercase;margin-bottom:3px}
+.p-val{font-size:14px;font-weight:700;color:#e9d5ff}
+.punish-item.danger .p-val{color:#fca5a5}
+
+/* STATS BAR */
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;margin:40px 0;
+}
+.stat-item{
+  background:rgba(14,10,26,0.8);
+  border:1px solid rgba(139,92,246,0.13);
+  padding:24px 20px;text-align:center;
+  transition:border-color 0.3s;
+}
+.stat-item:first-child{border-radius:16px 0 0 16px}
+.stat-item:last-child{border-radius:0 16px 16px 0}
+.stat-item:hover{border-color:rgba(139,92,246,0.35)}
+.stat-num{
+  font-family:'Rajdhani',sans-serif;
+  font-size:42px;font-weight:700;
+  background:linear-gradient(135deg,#fff,var(--p4));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  line-height:1;margin-bottom:6px;
+}
+.stat-lbl{font-size:12px;color:rgba(196,181,253,0.45);letter-spacing:1px}
+
+/* NOTICE BANNER */
+.notice{
+  background:rgba(109,40,217,0.1);
+  border:1px solid rgba(139,92,246,0.22);
+  border-radius:16px;
+  padding:20px 24px;
+  display:flex;align-items:center;gap:16px;
+  margin:40px 0;
+}
+.notice-icon{font-size:28px;flex-shrink:0}
+.notice-text{font-size:13px;color:rgba(196,181,253,0.7);line-height:1.7}
+.notice-text strong{color:var(--p4);font-weight:700}
+
+/* FOOTER */
+footer{
+  text-align:center;
+  padding:40px 0 20px;
+  border-top:1px solid rgba(139,92,246,0.1);
+  margin-top:20px;
+}
+.footer-logo{
+  font-family:'Rajdhani',sans-serif;
+  font-size:28px;font-weight:700;letter-spacing:4px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.3),rgba(139,92,246,0.6));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:10px;
+}
+.footer-copy{font-size:12px;color:rgba(139,92,246,0.3);letter-spacing:1px}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s,transform 0.7s}
+.reveal.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">RA</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">Loading Respect Arena</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- STARS -->
+<canvas id="stars-canvas"></canvas>
+
+<div class="noise"></div>
+<div class="glow-center"></div>
+
+<div class="wrap">
+
+  <!-- TOPBAR -->
+  <nav class="topbar">
+    <div class="logo-mark">Respect Arena</div>
+    <a class="play-btn" href="https://www.roblox.com/games/140702626180128/Respect-Arena" target="_blank">
+      <span class="live-dot"></span>
+      <span>العب الآن</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+    </a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">
+      <span>⚔️</span>
+      <span>Official Rules — Roblox</span>
+    </div>
+    <h1>
+      <span class="h1-white">Respect</span><br>
+      <span class="h1-grad">Arena</span>
+    </h1>
+    <p class="hero-tagline">القوانين الرسمية للماب — اقرأها جيداً قبل الانضمام<br>اللعب النظيف يُبني مجتمعاً قوياً</p>
+    <div class="hero-line"></div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats reveal">
+    <div class="stat-item">
+      <div class="stat-num" data-count="4">0</div>
+      <div class="stat-lbl">أقسام من القوانين</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="16">0</div>
+      <div class="stat-lbl">قانون مُلزِم</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="0">0</div>
+      <div class="stat-lbl">تساهل مع المخالفات</div>
+    </div>
+  </div>
+
+  <!-- RULES SECTIONS -->
+  <div class="sections reveal">
+
+    <!-- SECTION 1 -->
+    <div class="scard open" data-idx="0">
+      <div class="scard-head" onclick="toggle(this)">
+        <div class="icon-wrap icon-bg-1">🎮</div>
+        <div class="scard-title-wrap">
+          <div class="scard-num">Section 01</div>
+          <div class="scard-title">قوانين الاحترام العامة</div>
+        </div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="scard-body">
+        <div class="rule-row"><div class="rule-idx">1</div><div class="rule-txt">احترام جميع اللاعبين وعدم السب أو الشتم تحت أي ظرف</div></div>
+        <div class="rule-row"><div class="rule-idx">2</div><div class="rule-txt">ممنوع العنصرية أو الكلام المسيء لأي شخص بأي شكل كان</div></div>
+        <div class="rule-row"><div class="rule-idx">3</div><div class="rule-txt">ممنوع التنمر أو الاستفزاز المتعمد ضد أي لاعب</div></div>
+        <div class="rule-row"><div class="rule-idx">4</div><div class="rule-txt">يمنع نشر روابط أو إعلانات داخل السيرفر بدون إذن</div></div>
+        <div class="rule-row"><div class="rule-idx">5</div><div class="rule-txt">احترام الإدارة وعدم الجدال معهم بطريقة سيئة</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2 -->
+    <div class="scard" data-idx="1">
+      <div class="scard-head" onclick="toggle(this)">
+        <div class="icon-wrap icon-bg-2">⚔️</div>
+        <div class="scard-title-wrap">
+          <div class="scard-num">Section 02</div>
+          <div class="scard-title">قوانين اللعب</div>
+        </div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="scard-body">
+        <div class="rule-row"><div class="rule-idx">1</div><div class="rule-txt">ممنوع استغلال الجلتشات أو أي ثغرات في اللعبة</div></div>
+        <div class="rule-row"><div class="rule-idx">2</div><div class="rule-txt">ممنوع استخدام أي هاكات أو برامج غش من أي نوع</div></div>
+        <div class="rule-row"><div class="rule-idx">3</div><div class="rule-txt">يمنع التخريب على فعاليات اللاعبين أو الإدارة</div></div>
+        <div class="rule-row"><div class="rule-idx">4</div><div class="rule-txt">ممنوع السبام بالشات أو الأصوات المزعجة المتكررة</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION 3 -->
+    <div class="scard" data-idx="2">
+      <div class="scard-head" onclick="toggle(this)">
+        <div class="icon-wrap icon-bg-3">🎤</div>
+        <div class="scard-title-wrap">
+          <div class="scard-num">Section 03</div>
+          <div class="scard-title">قوانين الشات والصوت</div>
+        </div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="scard-body">
+        <div class="rule-row"><div class="rule-idx">1</div><div class="rule-txt">لا تكرر الرسائل بشكل مزعج — السبام محظور تماماً</div></div>
+        <div class="rule-row"><div class="rule-idx">2</div><div class="rule-txt">ممنوع تشغيل أصوات مزعجة أو مخيفة عبر المايك</div></div>
+        <div class="rule-row"><div class="rule-idx">3</div><div class="rule-txt">عدم كتابة كلام غير مناسب للأطفال بأي صيغة</div></div>
+        <div class="rule-row"><div class="rule-idx">4</div><div class="rule-txt">يمنع انتحال شخصية الإدارة أو اليوتيوبرز أو أي شخصية معروفة</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION 4 -->
+    <div class="scard" data-idx="3">
+      <div class="scard-head" onclick="toggle(this)">
+        <div class="icon-wrap icon-bg-4">👑</div>
+        <div class="scard-title-wrap">
+          <div class="scard-num">Section 04</div>
+          <div class="scard-title">قوانين الإدارة</div>
+        </div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="scard-body">
+        <div class="rule-row"><div class="rule-idx">1</div><div class="rule-txt">الإدارة لها الحق الكامل بإعطاء تحذير أو باند حسب طبيعة المخالفة</div></div>
+        <div class="rule-row"><div class="rule-idx">2</div><div class="rule-txt">إذا أخذت عقوبة لا تسوي حسابات جديدة للتهرب منها</div></div>
+        <div class="rule-row"><div class="rule-idx">3</div><div class="rule-txt">أي شكوى تُرفع باحترام ومع دليل واضح — بدون دليل لا تُقبل</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: PUNISHMENTS -->
+    <div class="scard" data-idx="4">
+      <div class="scard-head" onclick="toggle(this)">
+        <div class="icon-wrap icon-bg-5">🚫</div>
+        <div class="scard-title-wrap">
+          <div class="scard-num">Section 05</div>
+          <div class="scard-title">جدول العقوبات</div>
+        </div>
+        <div class="chevron"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+      <div class="scard-body">
+        <div class="punish-wrap">
+          <div class="punish-item">
+            <div class="p-icon p-warn">⚠️</div>
+            <div class="p-info">
+              <div class="p-label">أول مخالفة</div>
+              <div class="p-val">تحذير رسمي</div>
+            </div>
+          </div>
+          <div class="punish-item">
+            <div class="p-icon p-kick">👢</div>
+            <div class="p-info">
+              <div class="p-label">ثاني مخالفة</div>
+              <div class="p-val">كيك من السيرفر</div>
+            </div>
+          </div>
+          <div class="punish-item">
+            <div class="p-icon p-ban">🔒</div>
+            <div class="p-info">
+              <div class="p-label">ثالث مخالفة</div>
+              <div class="p-val">باند مؤقت</div>
+            </div>
+          </div>
+          <div class="punish-item danger">
+            <div class="p-icon p-perm">🔨</div>
+            <div class="p-info">
+              <div class="p-label">هاك / عنصرية / مخالفة قوية</div>
+              <div class="p-val">باند دائم — مباشرة بدون تحذير</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NOTICE -->
+  <div class="notice reveal">
+    <div class="notice-icon">📌</div>
+    <div class="notice-text">
+      <strong>ملاحظة مهمة:</strong> هذه القوانين سارية المفعول على جميع اللاعبين بدون استثناء.
+      الجهل بالقانون لا يُعفي من العقوبة. إذا كان لديك استفسار تواصل مع الإدارة باحترام.
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">RESPECT ARENA</div>
+    <div class="footer-copy">© 2025 — All Rights Reserved — Roblox Official Map</div>
+  </footer>
+
+</div>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    trail.style.left = e.clientX + 'px';
+    trail.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('a,button,.scard-head').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.style.width='20px'; cur.style.height='20px'; cur.style.background='#a78bfa'; });
+  el.addEventListener('mouseleave', () => { cur.style.width='12px'; cur.style.height='12px'; cur.style.background='var(--p3)'; });
+});
+
+// STARS
+const canvas = document.getElementById('stars-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+for (let i = 0; i < 180; i++) {
+  stars.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.2 + 0.2,
+    a: Math.random(),
+    speed: Math.random() * 0.008 + 0.002,
+    twinkle: Math.random() * Math.PI * 2
+  });
+}
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.twinkle += s.speed;
+    const alpha = (Math.sin(s.twinkle) * 0.4 + 0.6) * s.a;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(196,181,253,${alpha})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// LOADER
+setTimeout(() => {
+  document.getElementById('loader').classList.add('done');
+}, 2000);
+
+// TOGGLE ACCORDION
+function toggle(head) {
+  const card = head.closest('.scard');
+  card.classList.toggle('open');
+}
+
+// SCROLL REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+reveals.forEach(r => observer.observe(r));
+
+// COUNT UP ANIMATION
+function countUp(el, target, dur=1800) {
+  let start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(ease * target);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[data-count]').forEach(el => {
+        countUp(el, +el.dataset.count);
+      });
+      statsObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+statsObs.observe(document.querySelector('.stats'));
+</script>
+</body>
+</html>
